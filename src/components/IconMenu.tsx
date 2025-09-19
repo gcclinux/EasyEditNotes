@@ -71,7 +71,7 @@ export function IconMenu({ open, onToggle, onRequestClose, containerRef, onInser
           onToggle();
         }}
       >
-        Icons ▾
+        &#9863; Icons ▾
       </button>
       <ul className="dropdown-menu" role="listbox">
         {iconCategories.map((cat, cidx) => (

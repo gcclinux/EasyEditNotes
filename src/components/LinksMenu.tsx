@@ -11,42 +11,42 @@ export interface LinksMenuProps {
 export function LinksMenu({ open, onToggle, onRequestClose, containerRef, onInsertLink }: LinksMenuProps) {
   const linkTemplates = [
     {
-      name: 'Inline Link',
+      name: '✎ Inline Link',
       markdown: '[Link text](https://example.com)',
       description: 'Standard inline markdown link',
     },
     {
-      name: 'Link with Title',
+      name: '✎ Link with Title',
       markdown: '[Link text](https://example.com "Link title")',
       description: 'Inline link that includes a title (tooltip)',
     },
     {
-      name: 'Reference Style Link',
+      name: '✎ Reference Style Link',
       markdown: '[Link text][ref-name]\n\n[ref-name]: https://example.com "Optional title"',
       description: 'Reference-style link with separate definition block',
     },
     {
-      name: 'Auto Link',
+      name: '✎ Auto Link',
       markdown: '<https://example.com>',
       description: 'Angle-bracket autolink',
     },
     {
-      name: 'Email Link',
+      name: '✎ Email Link',
       markdown: '[Contact me](mailto:user@example.com)',
       description: 'Mailto link that opens the email client',
     },
     {
-      name: 'Phone Link',
+      name: '✎ Phone Link',
       markdown: '[Call us](tel:+1234567890)',
       description: 'Telephone link for clickable dialing on supported devices',
     },
     {
-      name: 'Internal Link',
+      name: '✎ Internal Link',
       markdown: '[Go to section](#section-name)',
       description: 'Anchor link to a heading within the current document',
     },
     {
-      name: 'Download Link',
+      name: '✎ Download Link',
       markdown: '[Download file](./path/to/file.pdf)',
       description: 'Relative path link for downloadable assets',
     },
@@ -61,7 +61,7 @@ export function LinksMenu({ open, onToggle, onRequestClose, containerRef, onInse
         aria-expanded={open}
         onClick={onToggle}
       >
-        Links ▾
+        &#9736; Links ▾
       </button>
       <ul className="dropdown-menu" role="listbox" onClick={onRequestClose}>
         {linkTemplates.map((tpl, idx) => (

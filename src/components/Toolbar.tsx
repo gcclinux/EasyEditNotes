@@ -8,13 +8,13 @@ import { FootnotesMenu } from './FootnotesMenu';
 import { LinksMenu } from './LinksMenu';
 
 const formatOptions: FormatOption[] = [
-  { type: 'bold', label: 'Bold', markdown: '**bold text**', description: 'Make text Bold', shortcut: 'Ctrl+B' },
-  { type: 'italic', label: 'Italic', markdown: '*italic text*', description: 'Make text italic', shortcut: 'Ctrl+I' },
-  { type: 'strikethrough', label: 'Strikethrough', markdown: '~~strikethrough~~', description: 'Strike through text', shortcut: 'Ctrl+Shift+X' },
-  { type: 'inlineCode', label: 'Inline Code', markdown: '`inline code`', description: 'Format as inline code', shortcut: 'Ctrl+`' },
-  { type: 'codeBlock', label: 'Code Block', markdown: '```\ncode block\n```', description: 'Create a code block', shortcut: 'Ctrl+Shift+`' },
-  { type: 'bulletList', label: 'Bullet List', markdown: '- List Item 1\n  - Nested Item 1\n  - Nested Item 2', description: 'Create bulleted list', shortcut: 'Ctrl+L' },
-  { type: 'blockquote', label: 'Blockquote', markdown: '> Quote Level 1\n>> Quote Level 2', description: 'Create indented quote', shortcut: 'Ctrl+Q' },
+  { type: 'bold', label: '𝐵 Bold', markdown: '**bold text**', description: 'Make text Bold', shortcut: 'Ctrl+B' },
+  { type: 'italic', label: '𝐼 Italic', markdown: '*italic text*', description: 'Make text italic', shortcut: 'Ctrl+I' },
+  { type: 'strikethrough', label: '𝑆 Strikethrough', markdown: '~~strikethrough~~', description: 'Strike through text', shortcut: 'Ctrl+Shift+X' },
+  { type: 'inlineCode', label: '- Inline Code', markdown: '`inline code`', description: 'Format as inline code', shortcut: 'Ctrl+`' },
+  { type: 'codeBlock', label: '- Code Block', markdown: '```\ncode block\n```', description: 'Create a code block', shortcut: 'Ctrl+Shift+`' },
+  { type: 'bulletList', label: '⦿ Bullet List', markdown: '- List Item 1\n  - Nested Item 1\n  - Nested Item 2', description: 'Create bulleted list', shortcut: 'Ctrl+L' },
+  { type: 'blockquote', label: '𐦕 Blockquote', markdown: '> Quote Level 1\n>> Quote Level 2', description: 'Create indented quote', shortcut: 'Ctrl+Q' },
 ];
 
 interface ToolbarProps {
@@ -101,13 +101,17 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            {/* Eraser icon */}
-            <path d="M20 7L14 1 3 12l6 6h6l5-5-0-6z"/>
-            <path d="M6 18h6"/>
+            {/* Alternative eraser icon */}
+            {/* Body of a tilted eraser (rhomboid) */}
+            <path d="M16 3l5 5-9 9-5-5 9-9z" />
+            {/* Seam/detail line across the eraser */}
+            <path d="M7 12l5 5" />
+            {/* Subtle erase baseline */}
+            <path d="M2 20h9" />
           </svg>
         </button>
         <button className="btn" onClick={onUndo} title="Undo last change" aria-label="Undo last change" disabled={!canUndo}>
-          Undo
+          &#9851; Undo
         </button>
         <div className={"dropdown" + (formatOpen ? ' open' : '')} ref={dropdownRef}>
           <button
@@ -121,7 +125,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
               setFormatOpen((v) => !v);
             }}
           >
-            Format ▾
+            🅑 Format ▾
           </button>
           <ul className="dropdown-menu" role="listbox" onClick={() => setFormatOpen(false)}>
             {formatOptions.map((opt, idx) => (

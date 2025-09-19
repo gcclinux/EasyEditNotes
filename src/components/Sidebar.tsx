@@ -41,32 +41,32 @@ export function Sidebar({ notes, activeId, onSelect, onAdd, onAddMeetingNote, on
   
   const templateItems = [
     {
-      label: 'Daily Journal',
+      label: '🠊 Daily Journal',
       subtext: "Daily journal with today's date in header and footer",
       action: onAddDailyJournal,
     },
     {
-      label: 'Meeting Notes',
+      label: '🠊 Meeting Notes',
       subtext: "Structured meeting template with today's date",
       action: onAddMeetingNote,
     },
     {
-      label: 'Project Plan',
+      label: '🠊 Project Plan',
       subtext: 'Kick off a project with dates set to today',
       action: onAddProjectNote,
     },
     {
-      label: 'Study Notes',
+      label: '🠊 Study Notes',
       subtext: "Study template with today's date at top and footer",
       action: onAddStudyNote,
     },
     {
-      label: 'Travel Log',
+      label: '🠊 Travel Log',
       subtext: "Travel journal with today's date in sample days",
       action: onAddTravelNote,
     },
     {
-      label: 'Workout Log',
+      label: '🠊 Workout Log',
       subtext: "Workout log with today's date in header and footer",
       action: onAddWorkoutNote,
     },
