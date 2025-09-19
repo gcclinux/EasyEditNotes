@@ -3,6 +3,9 @@ import type { FormatOption } from '../types';
 import { ImagesMenu } from './ImagesMenu';
 import { TableMenu } from './TableMenu';
 import { IconMenu } from './IconMenu';
+import { TasksMenu } from './TasksMenu';
+import { FootnotesMenu } from './FootnotesMenu';
+import { LinksMenu } from './LinksMenu';
 
 const formatOptions: FormatOption[] = [
   { type: 'bold', label: 'Bold', markdown: '**bold text**', description: 'Make text Bold', shortcut: 'Ctrl+B' },
@@ -28,10 +31,16 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   const [tableOpen, setTableOpen] = useState(false);
   const [imagesOpen, setImagesOpen] = useState(false);
   const [iconsOpen, setIconsOpen] = useState(false);
+  const [tasksOpen, setTasksOpen] = useState(false);
+  const [footnotesOpen, setFootnotesOpen] = useState(false);
+  const [linksOpen, setLinksOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const tableRef = useRef<HTMLDivElement | null>(null);
   const imagesRef = useRef<HTMLDivElement | null>(null);
   const iconsRef = useRef<HTMLDivElement | null>(null);
+  const tasksRef = useRef<HTMLDivElement | null>(null);
+  const footnotesRef = useRef<HTMLDivElement | null>(null);
+  const linksRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     function onDocMouseDown(e: MouseEvent) {
@@ -48,6 +57,15 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
       if (iconsRef.current && !iconsRef.current.contains(node)) {
         setIconsOpen(false);
       }
+      if (tasksRef.current && !tasksRef.current.contains(node)) {
+        setTasksOpen(false);
+      }
+      if (footnotesRef.current && !footnotesRef.current.contains(node)) {
+        setFootnotesOpen(false);
+      }
+      if (linksRef.current && !linksRef.current.contains(node)) {
+        setLinksOpen(false);
+      }
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
@@ -55,6 +73,9 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
         setTableOpen(false);
         setImagesOpen(false);
         setIconsOpen(false);
+        setTasksOpen(false);
+        setFootnotesOpen(false);
+        setLinksOpen(false);
       }
     }
     document.addEventListener('mousedown', onDocMouseDown);
@@ -123,6 +144,8 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
           onToggle={() => {
             setFormatOpen(false);
             setImagesOpen(false);
+            setIconsOpen(false);
+            setTasksOpen(false);
             setTableOpen((v) => !v);
           }}
           onRequestClose={() => setTableOpen(false)}
@@ -136,6 +159,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             setFormatOpen(false);
             setTableOpen(false);
             setImagesOpen(false);
+            setTasksOpen(false);
             setIconsOpen((v) => !v);
           }}
           onRequestClose={() => setIconsOpen(false)}
@@ -151,11 +175,56 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             setFormatOpen(false);
             setTableOpen(false);
             setIconsOpen(false);
+            setTasksOpen(false);
+            setLinksOpen(false);
             setImagesOpen((v) => !v);
           }}
           onRequestClose={() => setImagesOpen(false)}
           containerRef={imagesRef}
           onInsertImage={onInsertImage}
+        />
+        <LinksMenu
+          open={linksOpen}
+          onToggle={() => {
+            setFormatOpen(false);
+            setTableOpen(false);
+            setImagesOpen(false);
+            setIconsOpen(false);
+            setTasksOpen(false);
+            setFootnotesOpen(false);
+            setLinksOpen((v) => !v);
+          }}
+          onRequestClose={() => setLinksOpen(false)}
+          containerRef={linksRef}
+          onInsertLink={(md) => onInsertImage(md)}
+        />
+        <TasksMenu
+          open={tasksOpen}
+          onToggle={() => {
+            setFormatOpen(false);
+            setTableOpen(false);
+            setImagesOpen(false);
+            setIconsOpen(false);
+            setFootnotesOpen(false);
+            setTasksOpen((v) => !v);
+          }}
+          onRequestClose={() => setTasksOpen(false)}
+          containerRef={tasksRef}
+          onInsertTask={(md) => onInsertImage(md)}
+        />
+        <FootnotesMenu
+          open={footnotesOpen}
+          onToggle={() => {
+            setFormatOpen(false);
+            setTableOpen(false);
+            setImagesOpen(false);
+            setIconsOpen(false);
+            setTasksOpen(false);
+            setFootnotesOpen((v) => !v);
+          }}
+          onRequestClose={() => setFootnotesOpen(false)}
+          containerRef={footnotesRef}
+          onInsertFootnote={(md) => onInsertImage(md)}
         />
       </div>
       <div className="toolbar-right">
