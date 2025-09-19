@@ -1,0 +1,93 @@
+import { useEffect, useRef, useState } from 'react';
+import type { FormatOption } from '../types';
+
+const formatOptions: FormatOption[] = [
+  { type: 'bold', label: 'Bold', markdown: '**bold text**', description: 'Make text bold', shortcut: 'Ctrl+B' },
+  { type: 'italic', label: 'Italic', markdown: '*italic text*', description: 'Make text italic', shortcut: 'Ctrl+I' },
+  { type: 'strikethrough', label: 'Strikethrough', markdown: '~~strikethrough text~~', description: 'Strike through text', shortcut: 'Ctrl+Shift+X' },
+  { type: 'inlineCode', label: 'Inline Code', markdown: '`inline code`', description: 'Format as inline code', shortcut: 'Ctrl+`' },
+  { type: 'codeBlock', label: 'Code Block', markdown: '```\ncode block\n```', description: 'Create a code block', shortcut: 'Ctrl+Shift+`' },
+  { type: 'bulletList', label: 'Bullet List', markdown: '- List Item 1\n  - Nested Item 1\n  - Nested Item 2', description: 'Create bulleted list', shortcut: '' },
+  { type: 'blockquote', label: 'Blockquote', markdown: '> Quote Level 1\n>> Quote Level 2', description: 'Create indented quote', shortcut: '' },
+];
+
+interface ToolbarProps {
+  onClear: () => void;
+  onUndo: () => void;
+  canUndo?: boolean;
+  onFormat: (option: FormatOption) => void;
+}
+
+export function Toolbar({ onClear, onUndo, canUndo = false, onFormat }: ToolbarProps) {
+  const [formatOpen, setFormatOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    function onDocMouseDown(e: MouseEvent) {
+      if (!dropdownRef.current) return;
+      if (!dropdownRef.current.contains(e.target as Node)) {
+        setFormatOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setFormatOpen(false);
+    }
+    document.addEventListener('mousedown', onDocMouseDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocMouseDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  return (
+    <div className="toolbar">
+      <div className="toolbar-left">
+        <button className="icon-btn" onClick={onClear} title="Clear note Content" aria-label="Clear note Content">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {/* Eraser icon */}
+            <path d="M20 7L14 1 3 12l6 6h6l5-5-0-6z"/>
+            <path d="M6 18h6"/>
+          </svg>
+        </button>
+        <button className="btn" onClick={onUndo} title="Undo last change" aria-label="Undo last change" disabled={!canUndo}>
+          Undo
+        </button>
+        <div className={"dropdown" + (formatOpen ? ' open' : '')} ref={dropdownRef}>
+          <button
+            className="btn"
+            title="Insert formatting"
+            aria-haspopup="listbox"
+            aria-expanded={formatOpen}
+            onClick={() => setFormatOpen((v) => !v)}
+          >
+            Format ▾
+          </button>
+          <ul className="dropdown-menu" role="listbox" onClick={() => setFormatOpen(false)}>
+            {formatOptions.map((opt) => (
+              <li key={opt.label} role="option">
+                <button className="dropdown-item" title={opt.description} onClick={() => onFormat(opt)}>
+                  <span className="item-label">{opt.label}</span>
+                  {opt.shortcut && <span className="item-shortcut">{opt.shortcut}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="toolbar-right">
+        {/* Future actions: export, import, etc. */}
+      </div>
+    </div>
+  );
+}
