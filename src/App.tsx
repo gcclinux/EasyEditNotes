@@ -3,6 +3,12 @@ import './index.css';
 import './App.css';
 import type { Note } from './types';
 import { createEmptyNote, loadNotes, saveNotes } from './storage';
+import { buildMeetingNotesTemplate } from './templates/meetingNotes';
+import { buildProjectTemplate } from './templates/projectPlan';
+import { buildStudyNotesTemplate } from './templates/studyNotes';
+import { buildTravelLogTemplate } from './templates/travelLog';
+import { buildWorkoutLogTemplate } from './templates/workoutLog';
+import { buildDailyJournalTemplate } from './templates/dailyJournal';
 import { Sidebar } from './components/Sidebar';
 import { Editor, type EditorHandle } from './components/Editor';
 import { Preview } from './components/Preview';
@@ -33,6 +39,90 @@ function App() {
   }
   function toggleTheme() {
     setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+  }
+
+  function handleAddMeetingNotes() {
+    const { title, content } = buildMeetingNotesTemplate(new Date());
+    const nowMs = Date.now();
+    const note: Note = {
+      id: crypto.randomUUID(),
+      title,
+      content,
+      createdAt: nowMs,
+      updatedAt: nowMs,
+    };
+    setNotes((prev) => [note, ...prev]);
+    setActiveId(note.id);
+  }
+
+  function handleAddProjectNote() {
+    const { title, content } = buildProjectTemplate(new Date());
+    const nowMs = Date.now();
+    const note: Note = {
+      id: crypto.randomUUID(),
+      title,
+      content,
+      createdAt: nowMs,
+      updatedAt: nowMs,
+    };
+    setNotes((prev) => [note, ...prev]);
+    setActiveId(note.id);
+  }
+
+  function handleAddStudyNote() {
+    const { title, content } = buildStudyNotesTemplate(new Date());
+    const nowMs = Date.now();
+    const note: Note = {
+      id: crypto.randomUUID(),
+      title,
+      content,
+      createdAt: nowMs,
+      updatedAt: nowMs,
+    };
+    setNotes((prev) => [note, ...prev]);
+    setActiveId(note.id);
+  }
+
+  function handleAddTravelNote() {
+    const { title, content } = buildTravelLogTemplate(new Date());
+    const nowMs = Date.now();
+    const note: Note = {
+      id: crypto.randomUUID(),
+      title,
+      content,
+      createdAt: nowMs,
+      updatedAt: nowMs,
+    };
+    setNotes((prev) => [note, ...prev]);
+    setActiveId(note.id);
+  }
+
+  function handleAddWorkoutNote() {
+    const { title, content } = buildWorkoutLogTemplate(new Date());
+    const nowMs = Date.now();
+    const note: Note = {
+      id: crypto.randomUUID(),
+      title,
+      content,
+      createdAt: nowMs,
+      updatedAt: nowMs,
+    };
+    setNotes((prev) => [note, ...prev]);
+    setActiveId(note.id);
+  }
+
+  function handleAddDailyJournal() {
+    const { title, content } = buildDailyJournalTemplate(new Date());
+    const nowMs = Date.now();
+    const note: Note = {
+      id: crypto.randomUUID(),
+      title,
+      content,
+      createdAt: nowMs,
+      updatedAt: nowMs,
+    };
+    setNotes((prev) => [note, ...prev]);
+    setActiveId(note.id);
   }
 
   function handleSelect(id: string) {
@@ -112,6 +202,12 @@ function App() {
         activeId={activeId}
         onSelect={handleSelect}
         onAdd={handleAddNote}
+        onAddMeetingNote={handleAddMeetingNotes}
+        onAddProjectNote={handleAddProjectNote}
+        onAddStudyNote={handleAddStudyNote}
+        onAddTravelNote={handleAddTravelNote}
+        onAddWorkoutNote={handleAddWorkoutNote}
+        onAddDailyJournal={handleAddDailyJournal}
         onDelete={handleDelete}
         theme={theme}
         onToggleTheme={toggleTheme}

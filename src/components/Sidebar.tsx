@@ -1,16 +1,76 @@
 import type { Note } from '../types';
+import { useEffect, useRef, useState } from 'react';
 
 interface SidebarProps {
   notes: Note[];
   activeId: string | null;
   onSelect: (id: string) => void;
   onAdd: () => void;
+  onAddMeetingNote: () => void;
+  onAddProjectNote: () => void;
+  onAddStudyNote: () => void;
+  onAddTravelNote: () => void;
+  onAddWorkoutNote: () => void;
+  onAddDailyJournal: () => void;
   onDelete: (id: string) => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
 }
 
-export function Sidebar({ notes, activeId, onSelect, onAdd, onDelete, theme, onToggleTheme }: SidebarProps) {
+export function Sidebar({ notes, activeId, onSelect, onAdd, onAddMeetingNote, onAddProjectNote, onAddStudyNote, onAddTravelNote, onAddWorkoutNote, onAddDailyJournal, onDelete, theme, onToggleTheme }: SidebarProps) {
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const templatesRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    function onDocMouseDown(e: MouseEvent) {
+      const node = e.target as Node;
+      if (templatesRef.current && !templatesRef.current.contains(node)) {
+        setTemplatesOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setTemplatesOpen(false);
+    }
+    document.addEventListener('mousedown', onDocMouseDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocMouseDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
+  
+  const templateItems = [
+    {
+      label: 'Daily Journal',
+      subtext: "Daily journal with today's date in header and footer",
+      action: onAddDailyJournal,
+    },
+    {
+      label: 'Meeting Notes',
+      subtext: "Structured meeting template with today's date",
+      action: onAddMeetingNote,
+    },
+    {
+      label: 'Project Plan',
+      subtext: 'Kick off a project with dates set to today',
+      action: onAddProjectNote,
+    },
+    {
+      label: 'Study Notes',
+      subtext: "Study template with today's date at top and footer",
+      action: onAddStudyNote,
+    },
+    {
+      label: 'Travel Log',
+      subtext: "Travel journal with today's date in sample days",
+      action: onAddTravelNote,
+    },
+    {
+      label: 'Workout Log',
+      subtext: "Workout log with today's date in header and footer",
+      action: onAddWorkoutNote,
+    },
+  ].sort((a, b) => a.label.localeCompare(b.label));
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
@@ -36,6 +96,34 @@ export function Sidebar({ notes, activeId, onSelect, onAdd, onDelete, theme, onT
         <button className="btn primary" onClick={onAdd}>
           + New Note
         </button>
+        <div className={"dropdown" + (templatesOpen ? ' open' : '')} ref={templatesRef}>
+          <button
+            className="btn"
+            onClick={() => setTemplatesOpen((v) => !v)}
+            title="Create from template"
+            aria-haspopup="listbox"
+            aria-expanded={templatesOpen}
+          >
+            + Templates ▾
+          </button>
+          <ul className="dropdown-menu" role="listbox">
+            {templateItems.map((t, idx) => (
+              <li role="option" key={t.label}>
+                <button
+                  className="dropdown-item"
+                  onClick={() => {
+                    t.action();
+                    setTemplatesOpen(false);
+                  }}
+                >
+                  {t.label}
+                </button>
+                <div className="dropdown-subtext"><em>{t.subtext}</em></div>
+                {idx < templateItems.length - 1 && <div className="dropdown-divider" />}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
       <div className="sidebar-divider" />
       <ul className="note-list">
