@@ -20,6 +20,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const editorRefContainer = useRef<HTMLElement | null>(null);
   const tableChordActiveRef = useRef(false);
+  const imagesChordActiveRef = useRef(false);
   const chordTimeoutRef = useRef<number | null>(null);
 
   // Shared apply helper so we can call from both key handler and imperative handle
@@ -220,13 +221,71 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       }
       return;
     }
+    // Images chord handling: Alt+I then 1..0 (1..9 and 0 for 10) within window
+    if (imagesChordActiveRef.current) {
+      if ([
+        'Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'
+      ].includes(e.code)) {
+        e.preventDefault();
+        const idxStr = e.code === 'Digit0' ? '10' : e.code.replace('Digit', '');
+        const idx = parseInt(idxStr, 10);
+        const templates = [
+          `![Alt text](image-url.jpg)`,
+          `![Alt text](image-url.jpg "Image title")`,
+          `![Alt text][image-ref]\n\n[image-ref]: image-url.jpg "Optional title"`,
+          `<div align="center">\n\n![Alt text](image-url.jpg)\n\n</div>`,
+          `![Alt text](image-url.jpg)\n*Figure 1: Image caption goes here*`,
+          `[![Alt text](image-url.jpg)](link-url)`,
+          `[link text](https://example.com)`,
+          `[link text][ref]\n\n[ref]: https://example.com "Optional title"`,
+          `<https://example.com>`,
+          `[link text](https://example.com "Link title")`,
+        ];
+        const tpl = templates[idx - 1];
+        if (tpl) {
+          const el = textareaRef.current;
+          if (el) {
+            const s = el.selectionStart ?? content.length;
+            const en = el.selectionEnd ?? content.length;
+            const next = `${content.slice(0, s)}${tpl}${content.slice(en)}`;
+            onChangeContent(next);
+            requestAnimationFrame(() => {
+              const t = textareaRef.current;
+              if (!t) return;
+              t.focus();
+              const pos = s + tpl.length;
+              t.selectionStart = t.selectionEnd = pos;
+            });
+          }
+        }
+      }
+      imagesChordActiveRef.current = false;
+      if (chordTimeoutRef.current) {
+        window.clearTimeout(chordTimeoutRef.current);
+        chordTimeoutRef.current = null;
+      }
+      return;
+    }
     // Start Alt+T chord for tables (avoid browser Ctrl+T new tab)
     if (e.altKey && e.code === 'KeyT') {
       e.preventDefault();
       tableChordActiveRef.current = true;
+      imagesChordActiveRef.current = false;
       if (chordTimeoutRef.current) window.clearTimeout(chordTimeoutRef.current);
       chordTimeoutRef.current = window.setTimeout(() => {
         tableChordActiveRef.current = false;
+        chordTimeoutRef.current = null;
+      }, 1500);
+      return;
+    }
+    // Start Alt+I chord for images/links
+    if (e.altKey && e.code === 'KeyI') {
+      e.preventDefault();
+      imagesChordActiveRef.current = true;
+      tableChordActiveRef.current = false;
+      if (chordTimeoutRef.current) window.clearTimeout(chordTimeoutRef.current);
+      chordTimeoutRef.current = window.setTimeout(() => {
+        imagesChordActiveRef.current = false;
         chordTimeoutRef.current = null;
       }, 1500);
       return;

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormatOption } from '../types';
+import { ImagesMenu } from './ImagesMenu';
+import { TableMenu } from './TableMenu';
+import { IconMenu } from './IconMenu';
 
 const formatOptions: FormatOption[] = [
   { type: 'bold', label: 'Bold', markdown: '**bold text**', description: 'Make text Bold', shortcut: 'Ctrl+B' },
@@ -17,13 +20,18 @@ interface ToolbarProps {
   canUndo?: boolean;
   onFormat: (option: FormatOption) => void;
   onInsertTable: (markdown: string) => void;
+  onInsertImage: (markdown: string) => void;
 }
 
-export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTable }: ToolbarProps) {
+export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTable, onInsertImage }: ToolbarProps) {
   const [formatOpen, setFormatOpen] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
+  const [imagesOpen, setImagesOpen] = useState(false);
+  const [iconsOpen, setIconsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const tableRef = useRef<HTMLDivElement | null>(null);
+  const imagesRef = useRef<HTMLDivElement | null>(null);
+  const iconsRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     function onDocMouseDown(e: MouseEvent) {
@@ -34,11 +42,19 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
       if (tableRef.current && !tableRef.current.contains(node)) {
         setTableOpen(false);
       }
+      if (imagesRef.current && !imagesRef.current.contains(node)) {
+        setImagesOpen(false);
+      }
+      if (iconsRef.current && !iconsRef.current.contains(node)) {
+        setIconsOpen(false);
+      }
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         setFormatOpen(false);
         setTableOpen(false);
+        setImagesOpen(false);
+        setIconsOpen(false);
       }
     }
     document.addEventListener('mousedown', onDocMouseDown);
@@ -80,6 +96,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             aria-expanded={formatOpen}
             onClick={() => {
               setTableOpen(false);
+              setImagesOpen(false);
               setFormatOpen((v) => !v);
             }}
           >
@@ -100,40 +117,46 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             ))}
           </ul>
         </div>
-        {/* Table dropdown */}
-        <div className={"dropdown" + (tableOpen ? ' open' : '')} ref={tableRef}>
-          <button
-            className="btn"
-            title="Insert table"
-            aria-haspopup="listbox"
-            aria-expanded={tableOpen}
-            onClick={() => {
-              setFormatOpen(false);
-              setTableOpen((v) => !v);
-            }}
-          >
-            Table ▾
-          </button>
-          <ul className="dropdown-menu" role="listbox" onClick={() => setTableOpen(false)}>
-            {[
-              { name: '2x2 Table', shortcut: 'Alt+T+1', description: 'Insert 2x2 table', markdown: `| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |\n| Cell 3   | Cell 4   |\n\n` },
-              { name: '3x3 Table', shortcut: 'Alt+T+2', description: 'Insert 3x3 table', markdown: `| Header 1 | Header 2 | Header 3 |\n|----------|----------|----------|\n| Cell 1   | Cell 2   | Cell 3   |\n| Cell 4   | Cell 5   | Cell 6   |\n| Cell 7   | Cell 8   | Cell 9   |\n\n` },
-              { name: 'Task List Table', shortcut: 'Alt+T+3', description: 'Insert task list table', markdown: `| Task | Status | Priority | Due Date |\n|------|--------|----------|----------|\n| Task 1 | In Progress | High | 2024-01-15 |\n| Task 2 | Completed | Medium | 2024-01-10 |\n| Task 3 | Pending | Low | 2024-01-20 |\n\n` },
-              { name: 'Comparison Table', shortcut: 'Alt+T+4', description: 'Insert comparison table', markdown: `| Feature | Option A | Option B | Option C |\n|---------|----------|----------|----------|\n| Price | $10 | $15 | $20 |\n| Quality | Good | Better | Best |\n| Support | Basic | Standard | Premium |\n\n` },
-            ].map((tpl, idx, arr) => (
-              <li key={tpl.name} role="option">
-                <button className="dropdown-item" onClick={() => onInsertTable(tpl.markdown)}>
-                  <span className="item-label">{tpl.name}</span>
-                  {tpl.shortcut && <span className="item-shortcut">{tpl.shortcut}</span>}
-                </button>
-                {tpl.description && (
-                  <div className="dropdown-subtext"><em>{tpl.description}</em></div>
-                )}
-                {idx < arr.length - 1 && <div className="dropdown-divider" />}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {/* Table dropdown (extracted) */}
+        <TableMenu
+          open={tableOpen}
+          onToggle={() => {
+            setFormatOpen(false);
+            setImagesOpen(false);
+            setTableOpen((v) => !v);
+          }}
+          onRequestClose={() => setTableOpen(false)}
+          containerRef={tableRef}
+          onInsertTable={onInsertTable}
+        />
+        {/* Images dropdown (extracted) */}
+        <IconMenu
+          open={iconsOpen}
+          onToggle={() => {
+            setFormatOpen(false);
+            setTableOpen(false);
+            setImagesOpen(false);
+            setIconsOpen((v) => !v);
+          }}
+          onRequestClose={() => setIconsOpen(false)}
+          containerRef={iconsRef}
+          onInsertIcon={(icon) => {
+            // Insert icon at cursor using same logic as images
+            onInsertImage(icon);
+          }}
+        />
+        <ImagesMenu
+          open={imagesOpen}
+          onToggle={() => {
+            setFormatOpen(false);
+            setTableOpen(false);
+            setIconsOpen(false);
+            setImagesOpen((v) => !v);
+          }}
+          onRequestClose={() => setImagesOpen(false)}
+          containerRef={imagesRef}
+          onInsertImage={onInsertImage}
+        />
       </div>
       <div className="toolbar-right">
         {/* Future actions: export, import, etc. */}
