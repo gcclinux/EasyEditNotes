@@ -122,6 +122,7 @@ function App() {
           onUndo={handleUndo}
           canUndo={Boolean(activeId && history[activeId]?.length)}
           onFormat={(opt) => editorRef.current?.applyFormat(opt)}
+          onInsertTable={(md) => editorRef.current?.insertAtCursor(md)}
         />
         <Editor
           ref={editorRef}
