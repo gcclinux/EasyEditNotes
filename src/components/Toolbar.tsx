@@ -6,6 +6,7 @@ import { IconMenu } from './IconMenu';
 import { TasksMenu } from './TasksMenu';
 import { FootnotesMenu } from './FootnotesMenu';
 import { LinksMenu } from './LinksMenu';
+import { MermaidMenu } from './MermaidMenu';
 
 const formatOptions: FormatOption[] = [
   { type: 'bold', label: '𝐵 Bold', markdown: '**bold text**', description: 'Make text Bold', shortcut: 'Ctrl+B' },
@@ -34,6 +35,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   const [tasksOpen, setTasksOpen] = useState(false);
   const [footnotesOpen, setFootnotesOpen] = useState(false);
   const [linksOpen, setLinksOpen] = useState(false);
+  const [mermaidOpen, setMermaidOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const tableRef = useRef<HTMLDivElement | null>(null);
   const imagesRef = useRef<HTMLDivElement | null>(null);
@@ -41,6 +43,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   const tasksRef = useRef<HTMLDivElement | null>(null);
   const footnotesRef = useRef<HTMLDivElement | null>(null);
   const linksRef = useRef<HTMLDivElement | null>(null);
+  const mermaidRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     function onDocMouseDown(e: MouseEvent) {
@@ -66,6 +69,9 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
       if (linksRef.current && !linksRef.current.contains(node)) {
         setLinksOpen(false);
       }
+      if (mermaidRef.current && !mermaidRef.current.contains(node)) {
+        setMermaidOpen(false);
+      }
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
@@ -76,6 +82,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
         setTasksOpen(false);
         setFootnotesOpen(false);
         setLinksOpen(false);
+        setMermaidOpen(false);
       }
     }
     document.addEventListener('mousedown', onDocMouseDown);
@@ -110,12 +117,12 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             <path d="M2 20h9" />
           </svg>
         </button>
-        <button className="btn" onClick={onUndo} title="Undo last change" aria-label="Undo last change" disabled={!canUndo}>
+        <button className="btn primary" onClick={onUndo} title="Undo last change" aria-label="Undo last change" disabled={!canUndo}>
           &#9851; Undo
         </button>
         <div className={"dropdown" + (formatOpen ? ' open' : '')} ref={dropdownRef}>
           <button
-            className="btn"
+            className="btn primary"
             title="Insert formatting"
             aria-haspopup="listbox"
             aria-expanded={formatOpen}
@@ -181,11 +188,28 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             setIconsOpen(false);
             setTasksOpen(false);
             setLinksOpen(false);
+            setMermaidOpen(false);
             setImagesOpen((v) => !v);
           }}
           onRequestClose={() => setImagesOpen(false)}
           containerRef={imagesRef}
           onInsertImage={onInsertImage}
+        />
+        <MermaidMenu
+          open={mermaidOpen}
+          onToggle={() => {
+            setFormatOpen(false);
+            setTableOpen(false);
+            setImagesOpen(false);
+            setIconsOpen(false);
+            setTasksOpen(false);
+            setFootnotesOpen(false);
+            setLinksOpen(false);
+            setMermaidOpen((v) => !v);
+          }}
+          onRequestClose={() => setMermaidOpen(false)}
+          containerRef={mermaidRef}
+          onInsertMermaid={(md) => onInsertImage(md)}
         />
         <LinksMenu
           open={linksOpen}
@@ -196,6 +220,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             setIconsOpen(false);
             setTasksOpen(false);
             setFootnotesOpen(false);
+            setMermaidOpen(false);
             setLinksOpen((v) => !v);
           }}
           onRequestClose={() => setLinksOpen(false)}

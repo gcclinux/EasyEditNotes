@@ -37,7 +37,7 @@ export function FootnotesMenu({ open, onToggle, onRequestClose, containerRef, on
   return (
     <div className={"dropdown" + (open ? ' open' : '')} ref={containerRef}>
       <button
-        className="btn"
+        className="btn primary"
         title="Insert footnotes"
         aria-haspopup="listbox"
         aria-expanded={open}

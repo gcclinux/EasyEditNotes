@@ -62,7 +62,7 @@ export function IconMenu({ open, onToggle, onRequestClose, containerRef, onInser
   return (
     <div className={"dropdown" + (open ? ' open' : '')} ref={containerRef}>
       <button
-        className="btn"
+        className="btn primary"
         title="Insert icon"
         aria-haspopup="listbox"
         aria-expanded={open}

@@ -12,7 +12,7 @@ export function TableMenu({ open, onToggle, onRequestClose, containerRef, onInse
   return (
     <div className={"dropdown" + (open ? ' open' : '')} ref={containerRef}>
       <button
-        className="btn"
+        className="btn primary"
         title="Insert table"
         aria-haspopup="listbox"
         aria-expanded={open}

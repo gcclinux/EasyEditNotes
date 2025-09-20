@@ -98,7 +98,7 @@ export function Sidebar({ notes, activeId, onSelect, onAdd, onAddMeetingNote, on
         </button>
         <div className={"dropdown" + (templatesOpen ? ' open' : '')} ref={templatesRef}>
           <button
-            className="btn"
+            className="btn primary"
             onClick={() => setTemplatesOpen((v) => !v)}
             title="Create from template"
             aria-haspopup="listbox"

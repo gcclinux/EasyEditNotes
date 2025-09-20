@@ -65,7 +65,7 @@ body {
 .btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
 
 /* Toolbar and content area */
-.content-area { grid-column: 2 / span 2; grid-row: 1 / span 2; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.content-area { grid-column: 2 / span 2; grid-row: 1 / span 2; display: grid; grid-template-rows: auto 1fr; grid-template-columns: 1fr; }
 .toolbar { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--panel); position: sticky; top: 0; z-index: 1; }
 .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; }
 .toolbar .icon-btn svg { display: block; }
@@ -79,8 +79,17 @@ body {
 .dropdown-subtext { font-size: 12px; color: var(--muted); padding: 0 8px 4px; }
 .item-shortcut { color: var(--muted); font-size: 12px; }
 
-/* Editor (40%) */
-.editor { grid-row: 2; grid-column: 1; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+/* Panes wrapper for editor/preview with resizer */
+.panes { grid-row: 2; grid-column: 1; display: flex; align-items: stretch; min-height: 0; }
+.pane { min-width: 0; display: flex; flex-direction: column; }
+.editor-pane { border-right: 1px solid var(--border); }
+.preview-pane { background: var(--panel); }
+.resizer { width: 6px; cursor: col-resize; background: transparent; position: relative; }
+.resizer::before { content: ''; position: absolute; top: 0; bottom: 0; left: 2px; right: 2px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); opacity: 0.6; }
+.resizer:hover::before, .resizer.dragging::before { opacity: 1; border-color: var(--accent); }
+
+/* Editor */
+.editor { flex: 1; border-right: none; display: flex; flex-direction: column; }
 .title-input {
   padding: 10px 12px;
   font-size: 16px;
@@ -104,12 +113,45 @@ body {
 }
 .content-textarea:focus { outline: none; }
 
-/* Preview (40%) */
-.preview { grid-row: 2; grid-column: 2; background: var(--panel); display: flex; flex-direction: column; }
+/* Preview */
+.preview { flex: 1; background: var(--panel); display: flex; flex-direction: column; }
 .preview-inner { padding: 12px 16px; line-height: 1; }
 .preview-inner h1, .preview-inner h2, .preview-inner h3 { margin-top: 1.2em; }
 .preview-inner pre { background: var(--code-bg); padding: 10px; border-radius: 6px; overflow: auto; }
 .preview-inner code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; }
+/* Mermaid diagrams text/color alignment with theme */
+.preview-inner svg.mermaid, .preview-inner .mermaid svg { color: var(--text); }
+.preview-inner .mermaid text, .preview-inner .mermaid tspan { fill: var(--text) !important; }
+.preview-inner .mermaid .node rect, .preview-inner .mermaid .node circle, .preview-inner .mermaid .node polygon { stroke: var(--text); }
+.preview-inner .mermaid .edgePaths path { stroke: var(--text); }
+
+/* Improve Mermaid ER diagram visibility in light theme */
+[data-theme='light'] .preview-inner .mermaid .er .relationshipLine {
+  stroke: #000 !important;
+  stroke-width: 2 !important;
+  opacity: 1 !important;
+}
+[data-theme='light'] .preview-inner .mermaid .er marker path {
+  fill: #000 !important;
+  stroke: #000 !important;
+  opacity: 1 !important;
+}
+/* Also catch edge connectors that use marker attributes directly */
+[data-theme='light'] .preview-inner .mermaid .er path[marker-end],
+[data-theme='light'] .preview-inner .mermaid .er path[marker-start],
+[data-theme='light'] .preview-inner .mermaid .er polyline[marker-end],
+[data-theme='light'] .preview-inner .mermaid .er line[marker-end] {
+  stroke: #000 !important;
+  stroke-width: 2 !important;
+}
+/* Broad fallback: force all ER connector geometry to black in light mode */
+[data-theme='light'] .preview-inner .mermaid .er .edgePaths path,
+[data-theme='light'] .preview-inner .mermaid .er path,
+[data-theme='light'] .preview-inner .mermaid .er line,
+[data-theme='light'] .preview-inner .mermaid .er polyline {
+  stroke: #000 !important;
+  stroke-opacity: 1 !important;
+}
 /* Table styling in preview */
 .preview-inner table { width: 100%; border-collapse: collapse; margin: 12px 0; border: 1px solid var(--border); }
 .preview-inner th, .preview-inner td { border: 1px solid var(--border); padding: 8px 10px; background: var(--table-cell); }
@@ -118,6 +160,8 @@ body {
 @media (max-width: 1000px) {
   .app-root { grid-template-columns: 26% 74%; grid-template-rows: auto 1fr; }
   .content-area { grid-column: 2 / span 1; grid-row: 1 / span 2; grid-template-columns: 1fr; }
-  .editor { grid-column: 1; border-right: none; border-bottom: 1px solid var(--border); }
-  .preview { grid-column: 1; }
+  .panes { flex-direction: column; }
+  .resizer { height: 6px; width: 100%; cursor: row-resize; }
+  .resizer::before { left: 0; right: 0; top: 2px; bottom: 2px; border-left: none; border-right: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .editor-pane { border-right: none; border-bottom: 1px solid var(--border); }
 }

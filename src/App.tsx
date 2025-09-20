@@ -22,6 +22,14 @@ function App() {
 
   const activeNote = useMemo(() => notes.find((n) => n.id === activeId) ?? null, [notes, activeId]);
   const editorRef = useRef<EditorHandle | null>(null);
+  const panesRef = useRef<HTMLDivElement | null>(null);
+  const [editorPct, setEditorPct] = useState<number>(() => {
+    const saved = localStorage.getItem('easyeditnotes.split.editorPct');
+    const n = saved ? parseFloat(saved) : 50;
+    if (Number.isFinite(n) && n >= 20 && n <= 80) return n;
+    return 50;
+  });
+  const draggingRef = useRef(false);
 
   useEffect(() => {
     saveNotes(notes);
@@ -186,6 +194,44 @@ function App() {
     });
   }
 
+  // Persist splitter position
+  useEffect(() => {
+    localStorage.setItem('easyeditnotes.split.editorPct', String(editorPct));
+  }, [editorPct]);
+
+  // Resizer events
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      if (!draggingRef.current) return;
+      const root = panesRef.current;
+      if (!root) return;
+      const rect = root.getBoundingClientRect();
+      const x = e.clientX;
+      const pct = ((x - rect.left) / rect.width) * 100;
+      const clamped = Math.max(20, Math.min(80, pct));
+      setEditorPct(clamped);
+      e.preventDefault();
+    };
+    const onUp = () => {
+      if (draggingRef.current) draggingRef.current = false;
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+  }, []);
+
+  function beginDrag(e: React.MouseEvent<HTMLDivElement>) {
+    draggingRef.current = true;
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+    e.preventDefault();
+  }
+
   // Ensure at least one note exists
   useEffect(() => {
     if (notes.length === 0) {
@@ -221,14 +267,35 @@ function App() {
           onInsertTable={(md) => editorRef.current?.insertAtCursor(md)}
           onInsertImage={(md) => editorRef.current?.insertAtCursor(md)}
         />
-        <Editor
-          ref={editorRef}
-        title={activeNote?.title ?? ''}
-        content={activeNote?.content ?? ''}
-        onChangeTitle={(v) => updateActive({ title: v })}
-        onChangeContent={(v) => updateActive({ content: v })}
-        />
-        <Preview markdown={activeNote?.content ?? ''} />
+        <div
+          className="panes"
+          ref={panesRef}
+          role="group"
+          aria-label="Editor and preview panes"
+        >
+          <div className="pane editor-pane" style={{ flexBasis: `${editorPct}%` }}>
+            <Editor
+              ref={editorRef}
+              title={activeNote?.title ?? ''}
+              content={activeNote?.content ?? ''}
+              onChangeTitle={(v) => updateActive({ title: v })}
+              onChangeContent={(v) => updateActive({ content: v })}
+            />
+          </div>
+          <div
+            className={"resizer" + (draggingRef.current ? ' dragging' : '')}
+            onMouseDown={beginDrag}
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize editor and preview panels"
+            aria-valuemin={20}
+            aria-valuemax={80}
+            aria-valuenow={Math.round(editorPct)}
+          />
+          <div className="pane preview-pane" style={{ flexBasis: `${100 - editorPct}%` }}>
+            <Preview markdown={activeNote?.content ?? ''} />
+          </div>
+        </div>
       </div>
     </div>
   );

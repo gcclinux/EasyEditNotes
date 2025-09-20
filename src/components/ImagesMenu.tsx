@@ -12,7 +12,7 @@ export function ImagesMenu({ open, onToggle, onRequestClose, containerRef, onIns
   return (
     <div className={"dropdown" + (open ? ' open' : '')} ref={containerRef}>
       <button
-        className="btn"
+        className="btn primary"
         title="Insert images and links"
         aria-haspopup="listbox"
         aria-expanded={open}
