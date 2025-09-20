@@ -21,6 +21,23 @@ export function Sidebar({ notes, activeId, onSelect, onAdd, onAddMeetingNote, on
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const templatesRef = useRef<HTMLDivElement | null>(null);
 
+  // Deterministic pastel color from string (id or title)
+  function pastelFromString(s: string): string {
+    // Simple 32-bit hash
+    let h = 2166136261 >>> 0; // FNV-1a base
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    // Map hash to hue 0..360
+    const hue = (h % 360 + 360) % 360;
+    // Pastel via low saturation and high lightness; add alpha for subtlety
+    const saturation = theme === 'light' ? 85 : 60; // a bit more saturated in light to read
+    const lightness = theme === 'light' ? 92 : 26; // dark theme needs darker chips to be visible
+    const alpha = theme === 'light' ? 0.9 : 0.6;
+    return `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha})`;
+  }
+
   useEffect(() => {
     function onDocMouseDown(e: MouseEvent) {
       const node = e.target as Node;
@@ -137,7 +154,15 @@ export function Sidebar({ notes, activeId, onSelect, onAdd, onAddMeetingNote, on
             onClick={() => onSelect(n.id)}
             title={new Date(n.updatedAt).toLocaleString()}
           >
-            <div className="note-title">{n.title || 'Untitled'}</div>
+            <div
+              className="note-title note-title-chip"
+              style={{
+                background: pastelFromString(n.id || n.title || 'note'),
+              }}
+              title={n.title || 'Untitled'}
+            >
+              {n.title || 'Untitled'}
+            </div>
             <button
               className="icon-btn delete-btn"
               title="Delete note"

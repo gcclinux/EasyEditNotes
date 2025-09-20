@@ -37,9 +37,9 @@ body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Noto Sans', 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
 }
 
-.app-root { display: grid; grid-template-columns: 20% 40% 40%; grid-template-rows: auto 1fr; width: 100vw; height: 100vh; }
+.app-root { display: grid; grid-template-columns: 15% 42.5% 42.5%; grid-template-rows: auto 1fr; width: 100vw; height: 100vh; }
 
-/* Sidebar (20%) */
+/* Sidebar (15%) */
 .sidebar {
   background: var(--panel);
   border-right: 1px solid var(--border);
@@ -60,6 +60,27 @@ body {
 .note-list-item:hover { background: var(--hover); }
 .note-list-item.active { outline: 1px solid var(--accent); }
 .note-title { font-weight: 600; }
+.note-title-chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: 3 / 1; /* height is 1/3 of width */
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px; /* padding counts into aspect box */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal; /* allow wrapping */
+  word-break: break-word; /* break long words */
+  line-height: 1.2;
+  overflow: auto; /* show all text via scroll if needed */
+}
+
+/* spacing between notes */
+.note-list-item { gap: 8px; }
+.note-list-item + .note-list-item { margin-top: 8px; }
 .empty { color: var(--muted); padding: 12px; }
 .btn { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--button-bg); color: var(--text); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: white; }

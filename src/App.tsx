@@ -260,7 +260,7 @@ function App() {
     e.preventDefault();
   }
   function resetSplit() {
-    setEditorPct(50);
+    setEditorPct(50); // keeps editor/preview at 42.5% each given sidebar is 15%
   }
 
   // Ensure at least one note exists
