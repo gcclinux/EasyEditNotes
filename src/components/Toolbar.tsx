@@ -31,9 +31,19 @@ interface ToolbarProps {
   onExportMD: () => void;
   onExportTXT: () => void;
   onPrintPreview: () => void;
+  onAddDailyJournal: () => void;
+  onAddMeetingNote: () => void;
+  onAddProjectNote: () => void;
+  onAddStudyNote: () => void;
+  onAddTravelNote: () => void;
+  onAddWorkoutNote: () => void;
+  sidebarCollapsed: boolean;
+  onToggleSidebar: () => void;
+  onOpenAbout: () => void;
+  onOpenFeatures: () => void;
 }
 
-export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTable, onInsertImage, onExportPDF, onExportMD, onExportTXT, onPrintPreview }: ToolbarProps) {
+export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTable, onInsertImage, onExportPDF, onExportMD, onExportTXT, onPrintPreview, onAddDailyJournal, onAddMeetingNote, onAddProjectNote, onAddStudyNote, onAddTravelNote, onAddWorkoutNote, sidebarCollapsed, onToggleSidebar, onOpenAbout, onOpenFeatures }: ToolbarProps) {
   const [formatOpen, setFormatOpen] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
   const [imagesOpen, setImagesOpen] = useState(false);
@@ -44,6 +54,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   const [linksOpen, setLinksOpen] = useState(false);
   const [mermaidOpen, setMermaidOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const tableRef = useRef<HTMLDivElement | null>(null);
   const imagesRef = useRef<HTMLDivElement | null>(null);
@@ -54,6 +65,9 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   const linksRef = useRef<HTMLDivElement | null>(null);
   const mermaidRef = useRef<HTMLDivElement | null>(null);
   const exportRef = useRef<HTMLDivElement | null>(null);
+  const templatesRef = useRef<HTMLDivElement | null>(null);
+  const helpRef = useRef<HTMLDivElement | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     function onDocMouseDown(e: MouseEvent) {
@@ -88,6 +102,12 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
       if (exportRef.current && !exportRef.current.contains(node)) {
         setExportOpen(false);
       }
+      if (templatesRef.current && !templatesRef.current.contains(node)) {
+        setTemplatesOpen(false);
+      }
+      if (helpRef.current && !helpRef.current.contains(node)) {
+        setHelpOpen(false);
+      }
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
@@ -101,6 +121,8 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
         setLinksOpen(false);
         setMermaidOpen(false);
         setExportOpen(false);
+        setTemplatesOpen(false);
+        setHelpOpen(false);
       }
     }
     document.addEventListener('mousedown', onDocMouseDown);
@@ -114,6 +136,51 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   return (
     <div className="toolbar">
       <div className="toolbar-left">
+        {/* Sidebar toggle as first button */}
+        <button
+          className="btn sidebar-toggle"
+          onClick={onToggleSidebar}
+          title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+          aria-label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+        >
+          {'<< sidebar'}
+        </button>
+        {/* Templates dropdown moved from Sidebar */}
+        <div className={"dropdown" + (templatesOpen ? ' open' : '')} ref={templatesRef}>
+          <button
+            className="btn primary"
+            onClick={() => setTemplatesOpen((v) => !v)}
+            title="Create from template"
+            aria-haspopup="listbox"
+            aria-expanded={templatesOpen}
+          >
+            + Templates ▾
+          </button>
+          <ul className="dropdown-menu" role="listbox">
+            {[
+              { label: '🠊 Daily Journal', subtext: "Daily journal with today's date in header and footer", action: onAddDailyJournal },
+              { label: '🠊 Meeting Notes', subtext: "Structured meeting template with today's date", action: onAddMeetingNote },
+              { label: '🠊 Project Plan', subtext: 'Kick off a project with dates set to today', action: onAddProjectNote },
+              { label: '🠊 Study Notes', subtext: "Study template with today's date at top and footer", action: onAddStudyNote },
+              { label: '🠊 Travel Log', subtext: "Travel journal with today's date in sample days", action: onAddTravelNote },
+              { label: '🠊 Workout Log', subtext: "Workout log with today's date in header and footer", action: onAddWorkoutNote },
+            ].sort((a, b) => a.label.localeCompare(b.label)).map((t, idx, arr) => (
+              <li role="option" key={t.label}>
+                <button
+                  className="dropdown-item"
+                  onClick={() => {
+                    t.action();
+                    setTemplatesOpen(false);
+                  }}
+                >
+                  {t.label}
+                </button>
+                <div className="dropdown-subtext"><em>{t.subtext}</em></div>
+                {idx < arr.length - 1 && <div className="dropdown-divider" />}
+              </li>
+            ))}
+          </ul>
+        </div>
         <button className="icon-btn" onClick={onClear} title="Clear note Content" aria-label="Clear note Content">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -313,8 +380,43 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
           onPrintPreview={onPrintPreview}
         />
       </div>
-      <div className="toolbar-right">
-        {/* Future actions: export, import, etc. */}
+      <div className="toolbar-right"></div>
+      {/* Help menu on the far right */}
+      <div className={"dropdown help-dropdown" + (helpOpen ? ' open' : '')} ref={helpRef}>
+        <button
+          className="btn help-btn"
+          onClick={() => setHelpOpen((v) => !v)}
+          title="Help"
+          aria-haspopup="listbox"
+          aria-expanded={helpOpen}
+        >
+          Help ▾
+        </button>
+        <ul className="dropdown-menu" role="listbox">
+          <li role="option">
+            <button
+              className="dropdown-item"
+              onClick={() => {
+                onOpenFeatures();
+                setHelpOpen(false);
+              }}
+            >
+              Features
+            </button>
+          </li>
+          <div className="dropdown-divider" />
+          <li role="option">
+            <button
+              className="dropdown-item"
+              onClick={() => {
+                onOpenAbout();
+                setHelpOpen(false);
+              }}
+            >
+              About
+            </button>
+          </li>
+        </ul>
       </div>
     </div>
   );

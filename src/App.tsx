@@ -13,12 +13,17 @@ import { Sidebar } from './components/Sidebar';
 import { Editor, type EditorHandle } from './components/Editor';
 import { Preview } from './components/Preview';
 import { Toolbar } from './components/Toolbar';
+import { AboutModal } from './components/AboutModal';
+import { FeaturesModal } from './components/FeaturesModal';
 
 function App() {
   const [notes, setNotes] = useState<Note[]>(() => loadNotes());
   const [activeId, setActiveId] = useState<string | null>(() => notes[0]?.id ?? null);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('easyeditnotes.theme') as 'light' | 'dark') || 'dark');
   const [history, setHistory] = useState<Record<string, Array<{ title: string; content: string }>>>({});
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [featuresOpen, setFeaturesOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem('easyeditnotes.sidebarCollapsed') === '1');
 
   const activeNote = useMemo(() => notes.find((n) => n.id === activeId) ?? null, [notes, activeId]);
   const editorRef = useRef<EditorHandle | null>(null);
@@ -39,6 +44,11 @@ function App() {
     localStorage.setItem('easyeditnotes.theme', theme);
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  // Persist sidebar collapsed state
+  useEffect(() => {
+    localStorage.setItem('easyeditnotes.sidebarCollapsed', sidebarCollapsed ? '1' : '0');
+  }, [sidebarCollapsed]);
 
   function handleAddNote() {
     const n = createEmptyNote();
@@ -273,18 +283,12 @@ function App() {
   }, []);
 
   return (
-    <div className="app-root">
+    <div className={"app-root" + (sidebarCollapsed ? ' sidebar-collapsed' : '')}>
       <Sidebar
         notes={notes}
         activeId={activeId}
         onSelect={handleSelect}
         onAdd={handleAddNote}
-        onAddMeetingNote={handleAddMeetingNotes}
-        onAddProjectNote={handleAddProjectNote}
-        onAddStudyNote={handleAddStudyNote}
-        onAddTravelNote={handleAddTravelNote}
-        onAddWorkoutNote={handleAddWorkoutNote}
-        onAddDailyJournal={handleAddDailyJournal}
         onDelete={handleDelete}
         theme={theme}
         onToggleTheme={toggleTheme}
@@ -301,6 +305,16 @@ function App() {
           onExportMD={handleExportMD}
           onExportTXT={handleExportTXT}
           onPrintPreview={handlePrint}
+          onAddDailyJournal={handleAddDailyJournal}
+          onAddMeetingNote={handleAddMeetingNotes}
+          onAddProjectNote={handleAddProjectNote}
+          onAddStudyNote={handleAddStudyNote}
+          onAddTravelNote={handleAddTravelNote}
+          onAddWorkoutNote={handleAddWorkoutNote}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={() => setSidebarCollapsed((v) => !v)}
+          onOpenAbout={() => setAboutOpen(true)}
+          onOpenFeatures={() => setFeaturesOpen(true)}
         />
         <div
           className="panes"
@@ -333,6 +347,8 @@ function App() {
           </div>
         </div>
       </div>
+  <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+  <FeaturesModal open={featuresOpen} onClose={() => setFeaturesOpen(false)} />
     </div>
   );
 }
