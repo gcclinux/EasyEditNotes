@@ -1,4 +1,5 @@
 import type { Note } from './types';
+import { generateId } from './utils/uuid';
 
 const STORAGE_KEY = 'easyeditnotes.notes.v1';
 
@@ -23,7 +24,7 @@ export function saveNotes(notes: Note[]): void {
 export function createEmptyNote(): Note {
   const now = Date.now();
   return {
-    id: crypto.randomUUID(),
+    id: generateId(),
     title: 'Untitled',
     content: '',
     createdAt: now,

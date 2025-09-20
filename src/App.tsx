@@ -13,6 +13,7 @@ import { Sidebar } from './components/Sidebar';
 import { Editor, type EditorHandle } from './components/Editor';
 import { Preview } from './components/Preview';
 import { Toolbar } from './components/Toolbar';
+import { generateId } from './utils/uuid';
 import { AboutModal } from './components/AboutModal';
 import { FeaturesModal } from './components/FeaturesModal';
 
@@ -63,7 +64,7 @@ function App() {
     const { title, content } = buildMeetingNotesTemplate(new Date());
     const nowMs = Date.now();
     const note: Note = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       title,
       content,
       createdAt: nowMs,
@@ -77,7 +78,7 @@ function App() {
     const { title, content } = buildProjectTemplate(new Date());
     const nowMs = Date.now();
     const note: Note = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       title,
       content,
       createdAt: nowMs,
@@ -91,7 +92,7 @@ function App() {
     const { title, content } = buildStudyNotesTemplate(new Date());
     const nowMs = Date.now();
     const note: Note = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       title,
       content,
       createdAt: nowMs,
@@ -105,7 +106,7 @@ function App() {
     const { title, content } = buildTravelLogTemplate(new Date());
     const nowMs = Date.now();
     const note: Note = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       title,
       content,
       createdAt: nowMs,
@@ -119,7 +120,7 @@ function App() {
     const { title, content } = buildWorkoutLogTemplate(new Date());
     const nowMs = Date.now();
     const note: Note = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       title,
       content,
       createdAt: nowMs,
@@ -133,7 +134,7 @@ function App() {
     const { title, content } = buildDailyJournalTemplate(new Date());
     const nowMs = Date.now();
     const note: Note = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       title,
       content,
       createdAt: nowMs,
