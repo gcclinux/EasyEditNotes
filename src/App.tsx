@@ -233,6 +233,60 @@ function App() {
     window.print();
   }
 
+  async function handleOpenFile() {
+    try {
+      // Use the modern file picker if available; fall back to a hidden input otherwise.
+      const pickerAvailable = 'showOpenFilePicker' in window;
+      let file: File | null = null;
+      if (pickerAvailable) {
+        // @ts-ignore - not in all TS lib doms
+        const [handle] = await (window as any).showOpenFilePicker({
+          multiple: false,
+          types: [
+            {
+              description: 'Markdown or Text',
+              accept: {
+                'text/markdown': ['.md', '.markdown'],
+                'text/plain': ['.txt'],
+              },
+            },
+          ],
+        });
+        if (!handle) return;
+        file = await handle.getFile();
+      } else {
+        // Fallback for older browsers
+        file = await new Promise<File | null>((resolve) => {
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = '.md,.markdown,.txt,text/markdown,text/plain';
+          input.onchange = () => {
+            const f = input.files && input.files[0] ? input.files[0] : null;
+            resolve(f);
+          };
+          input.click();
+        });
+        if (!file) return;
+      }
+  if (!file) return;
+  const text = await file.text();
+  const nowMs = Date.now();
+  const baseTitle = (file.name || '').replace(/\.(md|markdown|txt)$/i, '') || 'Imported Note';
+      const note: Note = {
+        id: generateId(),
+        title: baseTitle,
+        content: text,
+        createdAt: nowMs,
+        updatedAt: nowMs,
+      };
+      setNotes((prev) => [note, ...prev]);
+      setActiveId(note.id);
+    } catch (e) {
+      console.error(e);
+      // User likely canceled; ignore silently
+    }
+  }
+
   // Persist splitter position
   useEffect(() => {
     localStorage.setItem('easyeditnotes.split.editorPct', String(editorPct));
@@ -299,6 +353,7 @@ function App() {
           onClear={handleClearActive}
           onUndo={handleUndo}
           canUndo={Boolean(activeId && history[activeId]?.length)}
+          onOpenFile={handleOpenFile}
           onFormat={(opt) => editorRef.current?.applyFormat(opt)}
           onInsertTable={(md) => editorRef.current?.insertAtCursor(md)}
           onInsertImage={(md) => editorRef.current?.insertAtCursor(md)}

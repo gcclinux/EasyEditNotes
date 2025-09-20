@@ -24,6 +24,7 @@ interface ToolbarProps {
   onClear: () => void;
   onUndo: () => void;
   canUndo?: boolean;
+  onOpenFile: () => void;
   onFormat: (option: FormatOption) => void;
   onInsertTable: (markdown: string) => void;
   onInsertImage: (markdown: string) => void;
@@ -43,7 +44,7 @@ interface ToolbarProps {
   onOpenFeatures: () => void;
 }
 
-export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTable, onInsertImage, onExportPDF, onExportMD, onExportTXT, onPrintPreview, onAddDailyJournal, onAddMeetingNote, onAddProjectNote, onAddStudyNote, onAddTravelNote, onAddWorkoutNote, sidebarCollapsed, onToggleSidebar, onOpenAbout, onOpenFeatures }: ToolbarProps) {
+export function Toolbar({ onClear, onUndo, canUndo = false, onOpenFile, onFormat, onInsertTable, onInsertImage, onExportPDF, onExportMD, onExportTXT, onPrintPreview, onAddDailyJournal, onAddMeetingNote, onAddProjectNote, onAddStudyNote, onAddTravelNote, onAddWorkoutNote, sidebarCollapsed, onToggleSidebar, onOpenAbout, onOpenFeatures }: ToolbarProps) {
   const [formatOpen, setFormatOpen] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
   const [imagesOpen, setImagesOpen] = useState(false);
@@ -144,6 +145,14 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
           aria-label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
         >
           {'<< sidebar'}
+        </button>
+        <button
+          className="btn primary"
+          onClick={onOpenFile}
+          title="Open a markdown file"
+          aria-label="Open a markdown file"
+        >
+          ⤓ Open
         </button>
         {/* Templates dropdown moved from Sidebar */}
         <div className={"dropdown" + (templatesOpen ? ' open' : '')} ref={templatesRef}>
