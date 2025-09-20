@@ -7,6 +7,7 @@ import { TasksMenu } from './TasksMenu';
 import { FootnotesMenu } from './FootnotesMenu';
 import { LinksMenu } from './LinksMenu';
 import { MermaidMenu } from './MermaidMenu';
+import { ExportMenu } from './ExportMenu';
 
 const formatOptions: FormatOption[] = [
   { type: 'bold', label: '𝐵 Bold', markdown: '**bold text**', description: 'Make text Bold', shortcut: 'Ctrl+B' },
@@ -25,9 +26,13 @@ interface ToolbarProps {
   onFormat: (option: FormatOption) => void;
   onInsertTable: (markdown: string) => void;
   onInsertImage: (markdown: string) => void;
+  onExportPDF: () => void;
+  onExportMD: () => void;
+  onExportTXT: () => void;
+  onPrintPreview: () => void;
 }
 
-export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTable, onInsertImage }: ToolbarProps) {
+export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTable, onInsertImage, onExportPDF, onExportMD, onExportTXT, onPrintPreview }: ToolbarProps) {
   const [formatOpen, setFormatOpen] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
   const [imagesOpen, setImagesOpen] = useState(false);
@@ -36,6 +41,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   const [footnotesOpen, setFootnotesOpen] = useState(false);
   const [linksOpen, setLinksOpen] = useState(false);
   const [mermaidOpen, setMermaidOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const tableRef = useRef<HTMLDivElement | null>(null);
   const imagesRef = useRef<HTMLDivElement | null>(null);
@@ -44,6 +50,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   const footnotesRef = useRef<HTMLDivElement | null>(null);
   const linksRef = useRef<HTMLDivElement | null>(null);
   const mermaidRef = useRef<HTMLDivElement | null>(null);
+  const exportRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     function onDocMouseDown(e: MouseEvent) {
@@ -72,6 +79,9 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
       if (mermaidRef.current && !mermaidRef.current.contains(node)) {
         setMermaidOpen(false);
       }
+      if (exportRef.current && !exportRef.current.contains(node)) {
+        setExportOpen(false);
+      }
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
@@ -83,6 +93,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
         setFootnotesOpen(false);
         setLinksOpen(false);
         setMermaidOpen(false);
+        setExportOpen(false);
       }
     }
     document.addEventListener('mousedown', onDocMouseDown);
@@ -205,6 +216,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             setTasksOpen(false);
             setFootnotesOpen(false);
             setLinksOpen(false);
+            setExportOpen(false);
             setMermaidOpen((v) => !v);
           }}
           onRequestClose={() => setMermaidOpen(false)}
@@ -254,6 +266,26 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
           onRequestClose={() => setFootnotesOpen(false)}
           containerRef={footnotesRef}
           onInsertFootnote={(md) => onInsertImage(md)}
+        />
+        <ExportMenu
+          open={exportOpen}
+          onToggle={() => {
+            setFormatOpen(false);
+            setTableOpen(false);
+            setImagesOpen(false);
+            setIconsOpen(false);
+            setTasksOpen(false);
+            setFootnotesOpen(false);
+            setLinksOpen(false);
+            setMermaidOpen(false);
+            setExportOpen((v) => !v);
+          }}
+          onRequestClose={() => setExportOpen(false)}
+          containerRef={exportRef}
+          onExportPDF={onExportPDF}
+          onExportMD={onExportMD}
+          onExportTXT={onExportTXT}
+          onPrintPreview={onPrintPreview}
         />
       </div>
       <div className="toolbar-right">

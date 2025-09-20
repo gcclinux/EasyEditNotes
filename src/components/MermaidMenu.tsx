@@ -155,6 +155,22 @@ export function MermaidMenu({ open, onToggle, onRequestClose, containerRef, onIn
                     '    Apr 25: Monitoring : Continual Cross ref testing   \n' +
                     '```\n',
                 },
+                    {
+                      name: 'journey',
+                      description: 'User journey diagram example',
+                      markdown:
+                        '```mermaid\n' +
+                        'journey\n' +
+                        '    title My working day\n' +
+                        '    section Go to work\n' +
+                        '      Make tea: 5: Me\n' +
+                        '      Go upstairs: 3: Me\n' +
+                        '      Do work: 1: Me, Cat\n' +
+                        '    section Go home\n' +
+                        '      Go downstairs: 5: Me\n' +
+                        '      Sit down: 3: Me\n' +
+                        '```\n',
+                    },
   ];
 
   return (

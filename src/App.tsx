@@ -194,6 +194,34 @@ function App() {
     });
   }
 
+  function fileSafe(name: string, ext: string) {
+    const base = (name || 'note').toLowerCase().trim().replace(/[^a-z0-9\-\s_]+/g, '').replace(/\s+/g, '-').slice(0, 60) || 'note';
+    return `${base}.${ext}`;
+  }
+  function downloadText(filename: string, text: string) {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  function handleExportMD() {
+    const fn = fileSafe(activeNote?.title || 'note', 'md');
+    downloadText(fn, activeNote?.content || '');
+  }
+  function handleExportTXT() {
+    const fn = fileSafe(activeNote?.title || 'note', 'txt');
+    downloadText(fn, activeNote?.content || '');
+  }
+  function handlePrint() {
+    // Use print styles to print only the preview panel (including rendered Mermaid SVGs)
+    window.print();
+  }
+
   // Persist splitter position
   useEffect(() => {
     localStorage.setItem('easyeditnotes.split.editorPct', String(editorPct));
@@ -269,6 +297,10 @@ function App() {
           onFormat={(opt) => editorRef.current?.applyFormat(opt)}
           onInsertTable={(md) => editorRef.current?.insertAtCursor(md)}
           onInsertImage={(md) => editorRef.current?.insertAtCursor(md)}
+          onExportPDF={handlePrint}
+          onExportMD={handleExportMD}
+          onExportTXT={handleExportTXT}
+          onPrintPreview={handlePrint}
         />
         <div
           className="panes"
