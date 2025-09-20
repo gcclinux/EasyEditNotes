@@ -8,6 +8,7 @@ import { FootnotesMenu } from './FootnotesMenu';
 import { LinksMenu } from './LinksMenu';
 import { MermaidMenu } from './MermaidMenu';
 import { ExportMenu } from './ExportMenu';
+import { HeadersMenu } from './HeadersMenu';
 
 const formatOptions: FormatOption[] = [
   { type: 'bold', label: '𝐵 Bold', markdown: '**bold text**', description: 'Make text Bold', shortcut: 'Ctrl+B' },
@@ -36,6 +37,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   const [formatOpen, setFormatOpen] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
   const [imagesOpen, setImagesOpen] = useState(false);
+  const [headersOpen, setHeadersOpen] = useState(false);
   const [iconsOpen, setIconsOpen] = useState(false);
   const [tasksOpen, setTasksOpen] = useState(false);
   const [footnotesOpen, setFootnotesOpen] = useState(false);
@@ -45,6 +47,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const tableRef = useRef<HTMLDivElement | null>(null);
   const imagesRef = useRef<HTMLDivElement | null>(null);
+  const headersRef = useRef<HTMLDivElement | null>(null);
   const iconsRef = useRef<HTMLDivElement | null>(null);
   const tasksRef = useRef<HTMLDivElement | null>(null);
   const footnotesRef = useRef<HTMLDivElement | null>(null);
@@ -63,6 +66,9 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
       }
       if (imagesRef.current && !imagesRef.current.contains(node)) {
         setImagesOpen(false);
+      }
+      if (headersRef.current && !headersRef.current.contains(node)) {
+        setHeadersOpen(false);
       }
       if (iconsRef.current && !iconsRef.current.contains(node)) {
         setIconsOpen(false);
@@ -88,6 +94,7 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
         setFormatOpen(false);
         setTableOpen(false);
         setImagesOpen(false);
+  setHeadersOpen(false);
         setIconsOpen(false);
         setTasksOpen(false);
         setFootnotesOpen(false);
@@ -160,6 +167,24 @@ export function Toolbar({ onClear, onUndo, canUndo = false, onFormat, onInsertTa
             ))}
           </ul>
         </div>
+        <HeadersMenu
+          open={headersOpen}
+          onToggle={() => {
+            setFormatOpen(false);
+            setTableOpen(false);
+            setImagesOpen(false);
+            setIconsOpen(false);
+            setTasksOpen(false);
+            setFootnotesOpen(false);
+            setLinksOpen(false);
+            setMermaidOpen(false);
+            setExportOpen(false);
+            setHeadersOpen((v) => !v);
+          }}
+          onRequestClose={() => setHeadersOpen(false)}
+          containerRef={headersRef}
+          onInsertHeader={(md) => onInsertImage(md)}
+        />
         {/* Table dropdown (extracted) */}
         <TableMenu
           open={tableOpen}
