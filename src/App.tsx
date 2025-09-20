@@ -231,6 +231,9 @@ function App() {
     document.body.style.cursor = 'col-resize';
     e.preventDefault();
   }
+  function resetSplit() {
+    setEditorPct(50);
+  }
 
   // Ensure at least one note exists
   useEffect(() => {
@@ -285,6 +288,7 @@ function App() {
           <div
             className={"resizer" + (draggingRef.current ? ' dragging' : '')}
             onMouseDown={beginDrag}
+            onDoubleClick={resetSplit}
             role="separator"
             aria-orientation="vertical"
             aria-label="Resize editor and preview panels"
