@@ -122,7 +122,7 @@ export function useMermaidRenderer(rootRef: React.RefObject<HTMLDivElement | nul
       if ((el.dataset.diagramType || '').toLowerCase().startsWith('gantt')) {
         const svgEl = el.querySelector('svg');
         if (svgEl) {
-          const FONT_PX = '14px';
+          const FONT_PX = '18px';
           svgEl.querySelectorAll('text, tspan').forEach((node) => {
             const elem = node as SVGElement;
             elem.setAttribute('font-size', FONT_PX);
